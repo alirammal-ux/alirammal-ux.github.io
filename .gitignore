@@ -1,0 +1,14 @@
+# Whitelist: ignore everything, then re-include only the files the site needs.
+# Anything else dropped into this folder (notes, raw materials, OS files) stays out of GitHub.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/README.md
+!/assets/
+
+# never publish OS or editor clutter, even inside assets/
+.DS_Store
+Thumbs.db
+*.swp
+*~
