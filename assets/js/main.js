@@ -218,12 +218,35 @@
     current = btn;
     $(".skill-pop__close", pop).addEventListener("click", function () { closePop(true); });
   }
+  /* open on mouse hover too; a short grace period lets the pointer move into the popover */
+  var canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var closeTimer = null;
+  function cancelClose() { if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; } }
+  function scheduleClose() { cancelClose(); closeTimer = setTimeout(function () { closePop(false); }, 250); }
+  $$("button.chip[data-skill]").forEach(function (b) {
+    b.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "touch" || !canHover.matches) return;
+      cancelClose();
+      if (current !== b) { closePop(false); openPop(b); }
+    });
+    b.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "touch" && current === b) scheduleClose();
+    });
+  });
+  pop.addEventListener("pointerenter", cancelClose);
+  pop.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") scheduleClose(); });
+
   document.addEventListener("click", function (e) {
     var btn = e.target.closest && e.target.closest("button.chip[data-skill]");
     if (btn) {
-      var same = current === btn;
+      cancelClose();
+      if (current === btn) {
+        // with a mouse the popover is already open from hovering: keep it; on touch, a second tap closes it
+        if (!canHover.matches) closePop(false);
+        return;
+      }
       closePop(false);
-      if (!same) openPop(btn);
+      openPop(btn);
       return;
     }
     if (current && (!pop.contains(e.target) || (e.target.closest && e.target.closest("#skill-pop a")))) closePop(false);
