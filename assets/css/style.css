@@ -225,7 +225,7 @@ p:last-child { margin-bottom: 0; }
 .project > summary::-webkit-details-marker { display: none; }
 .project__meta { font-size: 0.85rem; color: var(--faint); margin: 0 0 6px; }
 .project__title { font-size: clamp(1.15rem, 1.9vw, 1.45rem); font-weight: 650; letter-spacing: -0.02em; transition: color 0.15s; }
-.project__note { color: var(--faint); font-size: 0.92rem; }
+.project__note, .project__date { color: var(--faint); font-size: 0.92rem; }
 .project > summary:hover .project__title { color: var(--accent); }
 .project__hook { margin: 8px 0 0; color: var(--muted); max-width: 72ch; }
 .project__tags { margin: 10px 0 0; font-size: 0.82rem; color: var(--faint); }
@@ -507,3 +507,4 @@ span.chip { color: var(--muted); }
 .lightbox__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; color: #eee; font-size: 0.9rem; text-align: center; max-width: 80ch; }
 .lightbox__bar a { color: #ffb4ab; font-weight: 600; }
 .lightbox__close { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(20 20 20 / 0.6); color: #fff; font-size: 1.4rem; cursor: pointer; }
+.timeline__note { font-weight: 500; color: var(--muted); }
