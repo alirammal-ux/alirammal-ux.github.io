@@ -508,3 +508,12 @@ span.chip { color: var(--muted); }
 .lightbox__bar a { color: #ffb4ab; font-weight: 600; }
 .lightbox__close { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(20 20 20 / 0.6); color: #fff; font-size: 1.4rem; cursor: pointer; }
 .timeline__note { font-weight: 500; color: var(--muted); }
+
+/* panel with a very tall figure: wider figure column, text and phase stay in view while scrolling */
+.panel--wide-visual { grid-template-columns: 12rem minmax(0, 0.8fr) minmax(0, 1.6fr); }
+.panel--sticky .panel__phase,
+.panel--sticky .panel__text { position: sticky; top: calc(var(--header) + 24px); }
+@media (max-width: 900px) {
+  .panel--wide-visual { grid-template-columns: 1fr; }
+  .panel--sticky .panel__phase, .panel--sticky .panel__text { position: static; }
+}

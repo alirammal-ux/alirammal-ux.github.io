@@ -376,7 +376,7 @@
       <details class="project" id="p-signal">
         <summary>
           <div>
-            <h3 class="project__title">Predicting signal peptides: from weight matrices to CNNs</h3>
+            <h3 class="project__title">Predicting signal peptides: from weight matrices to protein language models</h3>
           </div>
           <span class="toggle" aria-hidden="true"></span>
         </summary>
@@ -411,61 +411,99 @@
             </div>
           </section>
 
-          <section class="panel">
+          <section class="panel panel--stack">
             <div class="panel__phase"><span class="panel__num">03</span><span class="panel__name">Models</span></div>
             <div class="panel__text">
-              <h4>Three ways to read a sequence</h4>
-              <p><strong>von Heijne:</strong> a position-specific weight matrix around the cleavage site.</p>
-              <p><strong>SVM:</strong> an RBF kernel on 37 physico-chemical and composition features of the N-terminus, selected by a Random Forest and tuned with nested cross-validation.</p>
-              <p><strong>CNN:</strong> parallel 1D convolutions on one-hot encoded sequences, tuned with Optuna: 45,585 parameters.</p>
+              <h4>Four predictors, one protocol</h4>
+              <p>A von Heijne weight matrix, an SVM on 37 N-terminal features, a one-hot CNN and a small CNN on ESM-2 embeddings, all trained on the same folds and evaluated once on the same benchmark set. Every learned model is assessed by nested cross-validation, so tuning cannot inflate the comparison.</p>
             </div>
-            <figure class="fig fig--tall panel__visual">
-              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/cnn-architecture.webp" width="971" height="977" loading="lazy" alt="Diagram of the CNN: three parallel convolutions, a convolutional block, masked global pooling and a dense head"></button>
-              <figcaption>The CNN: kernel widths 5, 9 and 15 in parallel, masked global pooling, a small dense head.</figcaption>
+            <figure class="fig panel__visual">
+              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/models-overview.webp" width="1600" height="529" loading="lazy" alt="The four predictors side by side: input, model, decision rule and benchmark MCC"></button>
+              <figcaption>The four final predictors: input, model, decision rule and MCC on the benchmark set.</figcaption>
+            </figure>
+          </section>
+
+          <section class="panel panel--sticky panel--wide-visual">
+            <div class="panel__phase"><span class="panel__num">04</span><span class="panel__name">One-hot CNN</span></div>
+            <div class="panel__text">
+              <h4>Learning motifs from the sequence</h4>
+              <p>The first 120 residues are one-hot encoded. Three parallel convolutions (widths 5, 9 and 15) detect local motifs, a second block combines them, and masked pooling summarises the protein. Its field of view covers about 34 residues, so a long n-region can push the h-region out of sight.</p>
+              <p>Nested cross-validation puts it at MCC 0.875: the 0.918 reported earlier came from the same folds used to tune it.</p>
+              <ul class="stats">
+                <li class="stat"><span class="stat__value">45,585</span><span class="stat__label">parameters</span></li>
+                <li class="stat"><span class="stat__value">0.875</span><span class="stat__label">nested CV MCC</span><span class="stat__note">± 0.026 over 5 folds</span></li>
+              </ul>
+            </div>
+            <figure class="fig panel__visual">
+              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/onehot-cnn-architecture-detailed.webp" width="1200" height="1689" loading="lazy" alt="One-hot CNN: three parallel convolutions with kernel widths 5, 9 and 15, a second convolutional block of 64 filters, the padding mask, masked max and mean pooling, dense head"></button>
+              <figcaption>The one-hot CNN: a multi-kernel block, a second convolutional block, masked pooling and a dense head. The dashed path carries the padding mask.</figcaption>
+            </figure>
+          </section>
+
+          <section class="panel panel--sticky panel--wide-visual">
+            <div class="panel__phase"><span class="panel__num">05</span><span class="panel__name">ESM-2</span></div>
+            <div class="panel__text">
+              <h4>A frozen protein language model, then a small CNN</h4>
+              <p>ESM-2 learned to predict masked residues on tens of millions of unlabelled sequences, so each residue's embedding encodes its context. Its 33 layers stay <strong>frozen</strong>: the last layer's embeddings of the first 100 residues are computed once and stored, then a small CNN, adopted by a rule written before the results, classifies them.</p>
+              <ul class="stats">
+                <li class="stat"><span class="stat__value">650 M</span><span class="stat__label">ESM-2 parameters, frozen</span></li>
+                <li class="stat"><span class="stat__value">100 × 1280</span><span class="stat__label">embedding values per protein</span></li>
+                <li class="stat"><span class="stat__value">328,321</span><span class="stat__label">trained parameters</span></li>
+              </ul>
+            </div>
+            <figure class="fig panel__visual">
+              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/esm-architecture-detailed.webp" width="1600" height="1952" loading="lazy" alt="Detailed architecture: tokenizer, token embedding, 33 frozen transformer layers with the inside of one layer, last hidden state for residues 1 to 100, then the trained network with projection, convolutional block, masked pooling and dense head"></button>
+              <figcaption>Top: the frozen ESM-2, with the inside of one of its 33 layers. Below the dashed line: the trained network.</figcaption>
             </figure>
           </section>
 
           <section class="panel">
-            <div class="panel__phase"><span class="panel__num">04</span><span class="panel__name">Results</span></div>
+            <div class="panel__phase"><span class="panel__num">06</span><span class="panel__name">Results</span></div>
             <div class="panel__text">
-              <h4>The CNN comes out on top</h4>
-              <p>On the 1,946 benchmark proteins, both learned models clearly outperform the weight matrix, and the CNN is the most balanced, with precision and recall both at 0.923.</p>
-              <div class="chart">
-                <p class="chart__title">MCC on the benchmark set</p>
-                <ul class="bars">
-                  <li class="bar"><span class="bar__label">von Heijne</span><span class="bar__track"><span class="bar__fill" style="--w:67.7%"></span></span><span class="bar__value">0.677</span></li>
-                  <li class="bar"><span class="bar__label">SVM</span><span class="bar__track"><span class="bar__fill" style="--w:89.4%"></span></span><span class="bar__value">0.894</span></li>
-                  <li class="bar bar--hi"><span class="bar__label">CNN</span><span class="bar__track"><span class="bar__fill" style="--w:91.3%"></span></span><span class="bar__value">0.913</span></li>
-                </ul>
-              </div>
-            </div>
-            <figure class="fig fig--narrow panel__visual">
-              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/spider.webp" width="1000" height="1105" loading="lazy" alt="Spider plot of MCC, F1, precision, recall and balanced accuracy for the three models"></button>
-              <figcaption>Benchmark performance of the three models on five metrics.</figcaption>
-            </figure>
-          </section>
-
-          <section class="panel">
-            <div class="panel__phase"><span class="panel__num">05</span><span class="panel__name">Error analysis</span></div>
-            <div class="panel__text">
-              <h4>Telling signal peptides from transmembrane helices</h4>
-              <p>Many false positives are proteins with a hydrophobic transmembrane helix near the N-terminus, which looks a lot like the core of a signal peptide. On these proteins the CNN's false-positive rate is <strong>half the SVM's</strong> and less than a third of von Heijne's.</p>
+              <h4>ESM-2 comes out on top</h4>
+              <p>On the 1,946 benchmark proteins, used once, ESM-2 makes 13 errors: 4 false positives and 9 missed signal peptides. Its gain over the one-hot CNN is +0.053 MCC (paired bootstrap 95% CI +0.025 to +0.083).</p>
+              <ul class="stats">
+                <li class="stat"><span class="stat__value">0.967</span><span class="stat__label">benchmark MCC</span><span class="stat__note">95% CI 0.947–0.983</span></li>
+                <li class="stat"><span class="stat__value">0.974</span><span class="stat__label">nested CV MCC</span><span class="stat__note">± 0.007 over 5 folds</span></li>
+              </ul>
             </div>
             <div class="panel__visual">
-              <p class="chart__title">False-positive rate on proteins with an N-terminal TM helix</p>
-              <p class="chart__sub">Lower is better</p>
+              <p class="chart__title">MCC on the benchmark set</p>
               <ul class="bars">
-                <li class="bar"><span class="bar__label">von Heijne</span><span class="bar__track"><span class="bar__fill" style="--w:100%"></span></span><span class="bar__value">0.189</span></li>
-                <li class="bar"><span class="bar__label">SVM</span><span class="bar__track"><span class="bar__fill" style="--w:59.8%"></span></span><span class="bar__value">0.113</span></li>
-                <li class="bar bar--hi"><span class="bar__label">CNN</span><span class="bar__track"><span class="bar__fill" style="--w:30%"></span></span><span class="bar__value">0.057</span></li>
+                <li class="bar"><span class="bar__label">von Heijne</span><span class="bar__track"><span class="bar__fill" style="--w:67.7%"></span></span><span class="bar__value">0.677</span></li>
+                <li class="bar"><span class="bar__label">SVM</span><span class="bar__track"><span class="bar__fill" style="--w:89.4%"></span></span><span class="bar__value">0.894</span></li>
+                <li class="bar"><span class="bar__label">One-hot CNN</span><span class="bar__track"><span class="bar__fill" style="--w:91.3%"></span></span><span class="bar__value">0.913</span></li>
+                <li class="bar bar--hi"><span class="bar__label">ESM-2</span><span class="bar__track"><span class="bar__fill" style="--w:96.7%"></span></span><span class="bar__value">0.967</span></li>
               </ul>
             </div>
           </section>
 
+          <section class="panel">
+            <div class="panel__phase"><span class="panel__num">07</span><span class="panel__name">Error analysis</span></div>
+            <div class="panel__text">
+              <h4>Telling signal peptides from transmembrane helices</h4>
+              <p>N-terminal transmembrane helices were the main source of false positives: ESM-2 predicts only 1 of the 106 as a signal peptide. It also finds 17 of the 20 signal peptides longer than 30 residues, against 11 for the one-hot CNN.</p>
+              <div class="chart">
+                <p class="chart__title">False-positive rate on proteins with an N-terminal TM helix</p>
+                <p class="chart__sub">Benchmark set, lower is better</p>
+                <ul class="bars">
+                  <li class="bar"><span class="bar__label">von Heijne</span><span class="bar__track"><span class="bar__fill" style="--w:100%"></span></span><span class="bar__value">18.9%</span></li>
+                  <li class="bar"><span class="bar__label">SVM</span><span class="bar__track"><span class="bar__fill" style="--w:59.8%"></span></span><span class="bar__value">11.3%</span></li>
+                  <li class="bar"><span class="bar__label">One-hot CNN</span><span class="bar__track"><span class="bar__fill" style="--w:30.2%"></span></span><span class="bar__value">5.7%</span></li>
+                  <li class="bar bar--hi"><span class="bar__label">ESM-2</span><span class="bar__track"><span class="bar__fill" style="--w:4.8%"></span></span><span class="bar__value">0.9%</span></li>
+                </ul>
+              </div>
+            </div>
+            <figure class="fig panel__visual">
+              <button class="fig__zoom" type="button" data-zoom><img src="assets/img/projects/signal-peptides/esm-tsne.webp" width="1600" height="879" loading="lazy" alt="t-SNE map of ESM-2 embeddings: signal peptides form a separate region; the model's errors mostly sit among proteins of the other class"></button>
+              <figcaption>t-SNE of the mean ESM-2 embedding, computed without labels. Left: the two classes. Right: the cross-validation errors, mostly among proteins of the other class.</figcaption>
+            </figure>
+          </section>
+
           <div class="project__foot">
             <div class="project__links">
-              <span class="project__date">Nov 2026</span>
-              <span class="project__note">Team project, 5 students</span>
+              <span class="project__date">Nov – Dec 2026</span>
+              <span class="project__note">Team project, 5 students · ESM-2 extension: individual</span>
               <a class="ext" href="https://github.com/alirammal-ux/Signal_Peptide_Predictor">Code</a>
             </div>
             <button class="close-btn" type="button" data-close-project><span class="close-btn__icon" aria-hidden="true"></span>Close</button>
